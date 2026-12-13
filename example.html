@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Community Portal — example</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Minimal styling only — the layer ships unstyled on purpose.
+     The host site themes it (FIN-DSP styles these classes with its own
+     theme). Class names the app uses: comm-auth, comm-view, comm-notice,
+     comm-group, comm-list, comm-item, comm-meta, comm-body, comm-reply,
+     comm-code, comm-h, comm-lede, comm-status, btn, btn-primary. */
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2em auto; padding: 0 1em; }
+  .btn { padding: .5em 1em; cursor: pointer; }
+  textarea, input[type="text"] { width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<h1>Community Portal — example page</h1>
+<p>This page shows the mount points the layer needs. Copy it, theme it
+with your site, and point <code>portal-config.example.js</code> at your
+own project.</p>
+
+<!-- Mount points. IDs matter; classes are yours to style. -->
+<div id="commAuth" class="comm-auth"></div>
+<div id="commNotice" class="comm-notice"></div>
+<div id="communityApp" class="comm-view"></div>
+
+<script src="portal-config.example.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>
