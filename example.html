@@ -6,11 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   /* Minimal styling only — the layer ships unstyled on purpose.
-     The host site themes it (FIN-DSP styles these classes with its own
-     theme). Class names the app uses: comm-auth, comm-view, comm-notice,
-     comm-group, comm-list, comm-item, comm-meta, comm-body, comm-reply,
-     comm-code, comm-h, comm-lede, comm-status, btn, btn-primary. */
-  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2em auto; padding: 0 1em; }
+     The host site themes it with its own stylesheet. */
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em; }
   .btn { padding: .5em 1em; cursor: pointer; }
   textarea, input[type="text"] { width: 100%; box-sizing: border-box; }
 </style>
@@ -19,14 +16,31 @@
 <h1>Community Portal — example page</h1>
 <p>This page shows the mount points the layer needs. Copy it, theme it
 with your site, and point <code>portal-config.example.js</code> at your
-own project.</p>
+own project. One page per group portal
+(<code>/community/&lt;group-id&gt;/</code>), one wall page
+(<code>/wall/</code>); the same modules serve both.</p>
 
-<!-- Mount points. IDs matter; classes are yours to style. -->
-<div id="commAuth" class="comm-auth"></div>
-<div id="commNotice" class="comm-notice"></div>
-<div id="communityApp" class="comm-view"></div>
+<!-- Header mount points: sign-in controls and the notifications bell. -->
+<div id="communityAuth"></div>
+<div id="communityBell"></div>
 
+<!-- Portal/forum mount points (group pages and the community hub). -->
+<div id="commAuth"></div>
+<div id="commNotice"></div>
+<div id="communityApp"></div>
+
+<!-- Wall mount points (the member wall page). -->
+<div id="wallNotice"></div>
+<div id="wallApp"></div>
+
+<!-- Config first, then the modules. -->
 <script src="portal-config.example.js"></script>
-<script src="portal.js"></script>
+<script src="src/group-logos.js"></script>
+<script src="src/section-icons.js"></script>
+<script src="src/auth.js"></script>
+<script src="src/bell.js"></script>
+<script src="src/project-view.js"></script>
+<script src="src/community.js"></script>
+<script src="src/wall.js"></script>
 </body>
 </html>

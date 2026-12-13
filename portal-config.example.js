@@ -1,68 +1,83 @@
 /* Community Portal UI — example configuration.
  *
  * Everything deployment-specific lives in this one file. The app code in
- * portal.js never hard-codes an org, a repo, a login, or a group: point
- * this file at another project and the same layer runs there.
+ * src/ never hard-codes an org, a repo, a login, or a group: point this
+ * file at your project and the same layer runs there.
  *
- * This file is the FIN-DSP deployment, the first one — Renoise only.
- * Copy it, change the values below, and the layer is yours.
- *
- * To point it at your own project:
- *   1. Register a GitHub OAuth App for your org (device flow — code
- *      login, no server). Copy its Client ID into `clientId` below.
- *      The Client ID is a public identifier, not a secret: it appears
- *      in the login flow by design. There is NO client secret for this
- *      app and none must ever be created or stored.
- *   2. Switch on Discussions in one repo in your org, and create one
- *      category per group (repo Settings → Discussions, or your org's
- *      discussion categories). The category name must match the group's
- *      `category` below.
- *   3. Set `org`, `repo`, `siteName`, and `groups` below.
- *   4. Include this file and portal.js on your page, with the mount
- *      points from example.html.
+ * FIN-DSP via CTP Energy Software Group. AGPL-3.0 — see LICENSE.
  */
 
-window.PORTAL_CONFIG = {
-  /* Your site's name, as readers see it. Used in the sign-in note only. */
-  siteName: "FIN-DSP",
+window.COMMUNITY_CONFIG = {
+  /* GitHub sign-in: authorization-code flow + PKCE, with the code-to-token
+   * exchange done by a small serverless Worker (see
+   * worker/auth-exchange.example.js). Browser-only device flow cannot run
+   * from a page — GitHub's login endpoints send no CORS headers and 404
+   * the preflight (verified Dec 13, 2026), and the token exchange still
+   * requires the client secret. So: register a GitHub OAuth App, put its
+   * Client ID here (a public identifier, not a secret), and keep the
+   * client secret ONLY in the Worker's environment. There is NO client
+   * secret in this repo and none must ever be stored here. */
+  clientId: "YOUR_OAUTH_CLIENT_ID",
 
-  /* GitHub sign-in (device flow — code login, no server).
-   * This Client ID belongs to the FIN-DSP Community OAuth App, registered
-   * under the FIN-DSP org. Replace it with your own app's Client ID. */
-  clientId: "Ov23liJC5W0GEkGXOZtd",
+  /* Your Worker endpoint that swaps the sign-in code for a token. */
+  authWorker: "https://YOUR-WORKER.example.workers.dev/exchange",
 
-  /* Where the conversations live. One repo, one group per app: each group
-   * is a category inside this repo's conversations. That is the design
-   * decision — categories, not one repo per app — so there is one place
-   * to look after, one sign-in, and one list of groups.
+  /* Your GitHub org. Conversations live in Discussions repos under it. */
+  org: "YOUR-ORG",
+
+  /* Attached files live OFFSITE, in separate repos — never in the site
+   * repo, never in a discussions repo. Each group uploads to its own
+   * attachmentsRepo; site-level posts use generalAttachmentsRepo. Posts
+   * carry only the link. */
+  generalAttachmentsRepo: "your-attachments-general",
+
+  /* Where sign-in lands: the member's own wall. */
+  landing: "/wall/",
+
+  /* Optional portal hero artwork base URL. One image per group (and,
+   * in the first deployment, per site theme: <group>-<theme>.webp).
+   * Groups without artwork set heroArt: "grid" and get a theme-colored
+   * pattern grid instead. */
+  portalHeroBase: "https://YOUR-SITE.example/images/portal-heroes/",
+
+  /* The wall: personal posts are discussions in their own repo, in the
+   * category named here — looked up by exact name at runtime. */
+  wall: {
+    enabled: true,
+    discussionsRepo: "your-discussions-wall",
+    category: "Wall"
+  },
+
+  /* Groups — one entry per app/community space.
    *
-   * FIN-DSP/.github is the FIN-DSP org's conversation home. A dedicated
-   * repo (for example FIN-DSP/fin-dsp-community) would be a cleaner home;
-   * switching is a one-line change here (org + repo). */
-  org: "FIN-DSP",
-  repo: ".github",
-
-  /* Groups. One entry per app space. */
+   * One discussions repo PER GROUP: GitHub caps a repo at 25 discussion
+   * categories, so one shared repo cannot hold every group's sections.
+   * A group is a set of sections; each section is a category inside that
+   * group's own discussions repo. Section `name` must match the category
+   * name exactly (looked up by name; categories are created in GitHub's
+   * web UI — no API creates them). `label` is the short forum name.
+   * Group ids are one-word lowercase; the clean site link is
+   * /community/<id>/. Where the app has its own public forum, match its
+   * board structure; otherwise use a standard set (News / Support /
+   * Community / Tracks & Songs / Bug Reports / Feature Requests). */
   groups: [
     {
-      id: "renoise",
-      name: "Renoise",
-      tagline: "2002–present · the top tracker in the industry today",
-      portal: "/trackers/renoise/",
-      /* Category name inside the repo's conversations. The app looks the
-       * category up by this name when the page loads. If it does not
-       * exist yet, the group shows as "not open yet" — the category is
-       * created in the repo's conversation settings, never from this UI. */
-      category: "Renoise"
+      id: "app-one",
+      name: "App One",
+      tagline: "One line about the app",
+      portal: "/apps/app-one/",
+      attachmentsRepo: "your-attachments-app-one",
+      discussionsRepo: "your-discussions-app-one",
+      heroArt: "grid",
+      sections: [
+        { name: "App One — News", label: "News", desc: "News and releases." },
+        { name: "App One — Support", label: "Support", desc: "Help and questions." },
+        { name: "App One — Community", label: "Community", desc: "General talk." },
+        { name: "App One — Bug Reports", label: "Bug Reports", desc: "Report bugs with detail." },
+        { name: "App One — Feature Requests", label: "Feature Requests", desc: "Ask for features." }
+      ]
     }
-    /* Next group — copy the block above and change id / name / tagline /
-       portal / category. Example:
-    ,{
-      id: "milkytracker",
-      name: "MilkyTracker",
-      tagline: "The open-source FastTracker II clone — still going",
-      portal: "/trackers/milkytracker/",
-      category: "MilkyTracker"
-    } */
+    /* Next group — copy the block above, change the values, create its
+       discussions + attachments repos and its categories, add its page. */
   ]
 };
